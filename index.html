@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volleyball Score Counter</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #080f1f, #111827);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      color: #aab4c8;
+      font-size: 15px;
+    }
+
+    .winner-box {
+      min-height: 48px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .team-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      transition: 0.25s ease;
+    }
+
+    .team-card.leading {
+      border-color: #22c55e;
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.35);
+    }
+
+    .team-card.winner {
+      border-color: #facc15;
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.45);
+      transform: scale(1.02);
+    }
+
+    .team-name {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      background: #ffffff;
+      color: #111827;
+      margin-bottom: 20px;
+    }
+
+    .score {
+      font-size: 110px;
+      line-height: 1;
+      font-weight: 900;
+      margin-bottom: 22px;
+      color: #38bdf8;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 18px;
+      font-weight: bold;
+      transition: 0.2s ease;
+      color: #ffffff;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .score-btn {
+      min-height: 84px;
+      font-size: 42px;
+    }
+
+    .plus {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+    }
+
+    .minus {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .control-btn {
+      min-height: 58px;
+      font-size: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .reset {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+
+    .swap {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        min-height: auto;
+      }
+
+      .header h1 {
+        font-size: 40px;
+      }
+
+      .scoreboard {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .score {
+        font-size: 140px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="header">
+      <h1>Volleyball Score Counter</h1>
+      <p>First to 25 points with a 2-point lead wins</p>
+    </section>
+
+    <section class="winner-box" id="winnerMessage">
+      Match in progress
+    </section>
+
+    <section class="scoreboard">
+      <div class="team-card" id="teamCardA">
+        <input 
+          class="team-name" 
+          id="teamNameA" 
+          type="text" 
+          value="Team A" 
+          aria-label="Team A name"
+        />
+
+        <div class="score" id="scoreA">0</div>
+
+        <div class="buttons">
+          <button class="score-btn minus" onclick="changeScore('A', -1)">−</button>
+          <button class="score-btn plus" onclick="changeScore('A', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card" id="teamCardB">
+        <input 
+          class="team-name" 
+          id="teamNameB" 
+          type="text" 
+          value="Team B" 
+          aria-label="Team B name"
+        />
+
+        <div class="score" id="scoreB">0</div>
+
+        <div class="buttons">
+          <button class="score-btn minus" onclick="changeScore('B', -1)">−</button>
+          <button class="score-btn plus" onclick="changeScore('B', 1)">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="control-btn reset" onclick="resetMatch()">Reset Match</button>
+      <button class="control-btn swap" onclick="swapSides()">Swap Sides</button>
+    </section>
+
+    <p class="footer-note">
+      Volleyball rule: 25 points is not enough if the lead is only 1 point. The winning team must lead by 2 points.
+    </p>
+  </main>
+
+  <script>
+    let scoreA = 0;
+    let scoreB = 0;
+
+    const scoreAElement = document.getElementById("scoreA");
+    const scoreBElement = document.getElementById("scoreB");
+    const teamNameAElement = document.getElementById("teamNameA");
+    const teamNameBElement = document.getElementById("teamNameB");
+    const winnerMessage = document.getElementById("winnerMessage");
+    const teamCardA = document.getElementById("teamCardA");
+    const teamCardB = document.getElementById("teamCardB");
+
+    function changeScore(team, value) {
+      if (team === "A") {
+        scoreA += value;
+
+        if (scoreA < 0) {
+          scoreA = 0;
+        }
+      }
+
+      if (team === "B") {
+        scoreB += value;
+
+        if (scoreB < 0) {
+          scoreB = 0;
+        }
+      }
+
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      scoreAElement.textContent = scoreA;
+      scoreBElement.textContent = scoreB;
+
+      teamCardA.classList.remove("leading", "winner");
+      teamCardB.classList.remove("leading", "winner");
+
+      const teamAName = teamNameAElement.value || "Team A";
+      const teamBName = teamNameBElement.value || "Team B";
+
+      const teamAWins = scoreA >= 25 && scoreA - scoreB >= 2;
+      const teamBWins = scoreB >= 25 && scoreB - scoreA >= 2;
+
+      if (teamAWins) {
+        winnerMessage.textContent = `${teamAName} wins the set!`;
+        teamCardA.classList.add("winner");
+        return;
+      }
+
+      if (teamBWins) {
+        winnerMessage.textContent = `${teamBName} wins the set!`;
+        teamCardB.classList.add("winner");
+        return;
+      }
+
+      if (scoreA >= 25 || scoreB >= 25) {
+        winnerMessage.textContent = "Deuce situation: need 2-point lead";
+      } else {
+        winnerMessage.textContent = "Match in progress";
+      }
+
+      if (scoreA > scoreB) {
+        teamCardA.classList.add("leading");
+      } else if (scoreB > scoreA) {
+        teamCardB.classList.add("leading");
+      }
+    }
+
+    function resetMatch() {
+      scoreA = 0;
+      scoreB = 0;
+      updateDisplay();
+    }
+
+    function swapSides() {
+      const tempScore = scoreA;
+      scoreA = scoreB;
+      scoreB = tempScore;
+
+      const tempName = teamNameAElement.value;
+      teamNameAElement.value = teamNameBElement.value;
+      teamNameBElement.value = tempName;
+
+      updateDisplay();
+    }
+
+    teamNameAElement.addEventListener("input", updateDisplay);
+    teamNameBElement.addEventListener("input", updateDisplay);
+
+    updateDisplay();
+  </script>
+</body>
+</html>
